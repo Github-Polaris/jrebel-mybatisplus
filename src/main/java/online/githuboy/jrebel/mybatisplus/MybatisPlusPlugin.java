@@ -32,6 +32,11 @@ public class MybatisPlusPlugin implements Plugin {
         //register class processor
         configMybatisPlusProcessor(integration, classLoader);
         configMybatisProcessor(integration, classLoader);
+        // 无 ClassLoader 绑定：官方 mybatis-jr-plugin 的 SqlMapReloader 也能织入
+        integration.addIntegrationProcessor(
+                "org.zeroturnaround.jrebel.mybatis.SqlMapReloader",
+                new SqlMapReloaderCBP());
+        log.infoEcho("Hook SqlMapReloader → console Reloading SQL maps");
     }
 
     private void configMybatisPlusProcessor(Integration integration, ClassLoader classLoader) {
@@ -39,7 +44,11 @@ public class MybatisPlusPlugin implements Plugin {
         log.infoEcho("Add CBP for mybatis-plus core classes...");
         integration.addIntegrationProcessor(classLoader, "com.baomidou.mybatisplus.core.MybatisConfiguration", new MybatisConfigurationCBP());
         integration.addIntegrationProcessor(classLoader, "com.baomidou.mybatisplus.core.MybatisMapperAnnotationBuilder", new MybatisMapperAnnotationBuilderCBP());
-        integration.addIntegrationProcessor(classLoader, "com.baomidou.mybatisplus.extension.spring.MybatisSqlSessionFactoryBean", new MybatisSqlSessionFactoryBeanCBP());
+        // MP ≤3.5.3：extension.spring；MP ≥3.5.4/3.5.9+ 迁到 mybatis-plus-spring：spring 包
+        // 两处都挂，按 classpath 实际存在的类织入，兼容新旧工程
+        MybatisSqlSessionFactoryBeanCBP sqlSessionFactoryBeanCBP = new MybatisSqlSessionFactoryBeanCBP();
+        integration.addIntegrationProcessor(classLoader, "com.baomidou.mybatisplus.extension.spring.MybatisSqlSessionFactoryBean", sqlSessionFactoryBeanCBP);
+        integration.addIntegrationProcessor(classLoader, "com.baomidou.mybatisplus.spring.MybatisSqlSessionFactoryBean", sqlSessionFactoryBeanCBP);
 //        integration.addIntegrationProcessor(classLoader, "com.baomidou.mybatisplus.core.override.MybatisMapperProxy", new MybatisMapperProxyCBP());
         integration.addIntegrationProcessor(classLoader, "com.baomidou.mybatisplus.core.override.MybatisMapperProxyFactory", new MybatisMapperProxyFactoryCBP());
         integration.addIntegrationProcessor(classLoader, "com.baomidou.mybatisplus.core.MybatisConfiguration$StrictMap", new StrictMapCBP());

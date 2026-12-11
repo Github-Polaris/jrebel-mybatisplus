@@ -9,7 +9,7 @@ Jrebel mybatisplus热加载插件，支持重新加载修改后的SQL映射
 
 1. **你的IDE安装了[JRebel插件](https://jrebel.com/software/jrebel/download/prev-releases/)**
 
-2. `mybatis-plus:3.1.1+`
+2. `mybatis-plus:3.1.1+`（**1.0.8** 起同时兼容 `extension.spring` 与 `spring.MybatisSqlSessionFactoryBean`，适配 MP 3.5.9+/3.5.17）
 
 3. IDEA Run/Debug Configurations 配置
  
